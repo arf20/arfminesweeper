@@ -51,7 +51,7 @@ static const unsigned char *flag = NULL;
 
 static int fbfd = 0;
 static bgra_t *fbp = NULL; /* assume 32bpp */
-static int screensize = 0;
+static int buffersize = 0;
 
 static struct termios orig;
 
@@ -107,10 +107,10 @@ fbdev_start(const int *lboard, int lsize) {
     static int sWidth = 0, fbWidth = 0, sHeight = 0;
 
     sWidth = vinfo.xres; sHeight = vinfo.yres;
-    fbWidth = finfo.line_length / sizeof(int);
-    screensize = vinfo.xres * vinfo.yres * vinfo.bits_per_pixel / 8;
+    fbWidth = finfo.line_length / (vinfo.bits_per_pixel / 8);
+    buffersize = fbWidth * vinfo.yres * vinfo.bits_per_pixel / 8;
     const int PADDING = 4096;
-    int mmapsize = (screensize + PADDING - 1) & ~(PADDING-1);
+    int mmapsize = (buffersize + PADDING - 1) & ~(PADDING-1);
 
     fbp = (bgra_t*)mmap(0, mmapsize, PROT_READ | PROT_WRITE, MAP_SHARED, fbfd, 0);
     if (fbp == MAP_FAILED) {
@@ -136,7 +136,7 @@ fbdev_start(const int *lboard, int lsize) {
     /* cursor */
     int curx = 0, cury = 0;
 
-    fbRenderInit(board, size, wWidth, wHeight, fbp, sWidth, sHeight, font,
+    fbRenderInit(board, size, wWidth, wHeight, fbp, fbWidth, sHeight, font,
         fontw, fonth, flag, flagw, flagh, 1, &curx, &cury);
 
     fbRender();
@@ -181,7 +181,7 @@ void
 fbdev_destroy() {
     free((void*)font);
     free((void*)flag);
-    munmap(fbp, screensize);
+    munmap(fbp, buffersize);
     close(fbfd);
     tcsetattr(STDIN_FILENO, TCSAFLUSH, &orig);
 }

@@ -113,6 +113,7 @@ drm_find_dev(int fd) {
             /* create dev list */
             dev->next = dev_head;
             dev_head = dev;
+
         }
         drmModeFreeConnector(conn);
     }
@@ -185,25 +186,25 @@ drmfb_start(const int *lboard, int lsize) {
     int fontw = 0, fonth = 0, ch = 0;
     font = stbi_load(FONT_BMP_PATH, &fontw, &fonth, &ch, 1);
     if (!font) {
-        printf("Error loading bitmap font: " FONT_BMP_PATH "\n");
+        printf("error loading bitmap font: " FONT_BMP_PATH "\n");
         return -1;
     }
-    printf("Bitmap font: %dx%d, %dch\n", fontw, fonth, ch);
+    printf("bitmap font: %dx%d, %dch\n", fontw, fonth, ch);
 
     /*   Read flag bitmap */
     int flagw = 0, flagh = 0;
     flag = stbi_load(FLAG_PNG_PATH, &flagw, &flagh, &ch, 1);
     if (!flag) {
-        printf("Error loading flag: " FLAG_PNG_PATH "\n");
+        printf("error loading flag: " FLAG_PNG_PATH "\n");
         return -1;
     }
-    printf("Bitmap flag: %dx%d, %dch\n", flagw, flagh, ch);
+    printf("bitmap flag: %dx%d, %dch\n", flagw, flagh, ch);
 
 
     /* Open DRM device */
     int drmfd = 0;
     if ((drmfd = open(DRM_DEV, O_RDWR)) < 0) {
-        printf("Error opening %s: %s\n", DRM_DEV, strerror(errno));
+        printf("error opening %s: %s\n", DRM_DEV, strerror(errno));
         return -1;
     }
 
@@ -211,36 +212,57 @@ drmfb_start(const int *lboard, int lsize) {
     int flags = 0;
     if ((flags = fcntl(drmfd, F_GETFD)) < 0
         || fcntl(drmfd, F_SETFD, flags | FD_CLOEXEC) < 0) {
-        printf("Error fcntl FD_CLOEXEC failed: %s\n", strerror(errno));
+        printf("error fcntl FD_CLOEXEC failed: %s\n", strerror(errno));
         return -1;
     }
 
     /* Check capability */
     uint64_t has_dumb = 0;
     if (drmGetCap(drmfd, DRM_CAP_DUMB_BUFFER, &has_dumb) < 0 || has_dumb == 0) {
-        printf("Error drmGetCap DRM_CAP_DUMB_BUFFER failed or card does not "
+        printf("error drmGetCap DRM_CAP_DUMB_BUFFER failed or card does not "
         "have dumb buffer: %s\nIs this a modeset device?\n", strerror(errno));
         return -1;
     }
 
     drm_dev_t *dev_head = NULL;
     if ((dev_head = drm_find_dev(drmfd)) == NULL) {
-        printf("No drm_dev available\n");
+        printf("no drm_dev available\n");
         return -1;
     }
 
-    printf("Available connector(s):\n");
+    printf("available connector(s):\n");
     for (drm_dev_t *dev = dev_head; dev != NULL; dev = dev->next) {
         printf("\tconn_id: %d\n", dev->conn_id);
         printf("\t\tenc_id: %d crtc_id: %d fb_id: %d\n", dev->enc_id,
             dev->crtc_id, dev->fb_id);
-        printf("\t\tMode: %dx%d\n", dev->width, dev->height);
+
+        printf("\t\tmode:\n"
+                "\t\t\tclock %d\n"
+                "\t\t\thdisplay %d, hsync_start %d, hsync_end %d, htotal %d, hskew %d\n"
+                "\t\t\tvdisplay %d, vsync_start %d, vsync_end %d, vtotal %d, vscan %d\n"
+                "\t\t\tvrefresh %d, flags %d, type %d\n"
+                "\t\t\tname %s\n",
+            dev->mode.clock,
+            dev->mode.hdisplay,
+            dev->mode.hsync_start,
+            dev->mode.hsync_end,
+            dev->mode.htotal,
+            dev->mode.hskew,
+            dev->mode.vdisplay,
+            dev->mode.vsync_start,
+            dev->mode.vsync_end,
+            dev->mode.vtotal,
+            dev->mode.vscan,
+            dev->mode.vrefresh,
+            dev->mode.flags,
+            dev->mode.type,
+            dev->mode.name);
     }
 
     /* FIXME: use first drm_dev */
     drm_dev_t *dev = dev_head;
     if (drm_setup_fb(drmfd, dev)) {
-        printf("Failed setting up framebuffer\n");
+        printf("failed setting up framebuffer\n");
         return -1;
     }
 
@@ -259,7 +281,7 @@ drmfb_start(const int *lboard, int lsize) {
     /* cursor */
     int curx = 0, cury = 0;
 
-    fbRenderInit(board, size, wWidth, wHeight, dev->buf, dev->width,
+    fbRenderInit(board, size, wWidth, wHeight, dev->buf, dev->pitch / (BPP/8),
         dev->height, font, fontw, fonth, flag, flagw, flagh, 1, &curx, &cury);
     fbRender();
 

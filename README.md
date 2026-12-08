@@ -16,7 +16,7 @@ So I bring you: Minesweeper, but in every way I could think of.
 
 [![Build](https://github.com/arf20/arfminesweeper/actions/workflows/build.yml/badge.svg)](https://github.com/arf20/arfminesweeper/actions/workflows/build.yml)
 
-Global dependencies: `cmake build-essential`
+Global dependencies: `cmake build-essential extra-cmake-modules`
 
 Dependencies for main frontends:
 
@@ -35,8 +35,8 @@ qt5:        qtbase5-dev qttools5-dev qttools5-dev-tools
 sdl1:       libsdl1.2-dev libsdl-image1.2-dev libsdl-ttf2.0-dev
 sdl2:       libsdl2-dev libsdl2-image-dev libsdl2-ttf-dev
 sdl3:       libsdl3-dev libsdl3-image-dev libsdl3-ttf-dev
-vk:         libvulkan-dev glslc
-wayland:    libwayland-dev
+vk:         libvulkan-dev glslc glslang-tools
+wayland:    libwayland-dev 
 wxwidgets:  libwxgtk3.2-dev
 xaw:        libxaw7-dev
 xcb:        libxcb1-dev libxcb-icccm4-dev
@@ -104,6 +104,7 @@ Use -DNO\_STATIC to disable all static frontends, -DSTATIC\_\<frontend> to build
 |   Gtk3                     | gtk3      | DONE |X    |X  |X  |X   |
 |   Gtk4                     |           |      |X    |X  |X  |X   |
 |   Gtk4 + libadwaita        |           |      |X    |X  |X  |X   |
+|   Cairo                    |           |      |X    |X  |X  |X   |
 |   Qt4                      |           |      |X    |X  |X  |X   |
 |   Qt5                      | qt5       | DONE |X    |X  |X  |X   |
 |   Qt6                      |           |      |X    |X  |X  |X   |
@@ -123,9 +124,9 @@ Use -DNO\_STATIC to disable all static frontends, -DSTATIC\_\<frontend> to build
 |   Objective-C ?            |           |      |     |   |X  |    |
 |   Swift ?                  |           |      |     |   |X  |    |
 
- - DONE 18/52 (34%)
- - WIP  11/52 (21%)
- - unattempted 23/52 (36%)
+ - DONE 18/53 (34%)
+ - WIP  11/53 (21%)
+ - unattempted 23/53 (36%)
 
 ### LINUX MODULE TARGET
 
