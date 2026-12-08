@@ -1,9 +1,12 @@
 # find release
-execute_process(
+
+if (NOT DEFINED KERNEL_RELEASE)
+    execute_process(
         COMMAND uname -r
         OUTPUT_VARIABLE KERNEL_RELEASE
         OUTPUT_STRIP_TRAILING_WHITESPACE
-)
+    )
+endif()
 
 set(KERNELHEADERS_DIR /usr/src/linux-headers-${KERNEL_RELEASE})
 

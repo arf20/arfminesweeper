@@ -132,6 +132,9 @@ Use -DNO\_STATIC to disable all static frontends, -DSTATIC\_\<frontend> to build
 
 Exposes a /dev/arfminesweeper character device that you can cat, and echo the same commands as `console` into
 
+ - /dev/minesweeper character device
+ - ioctl and client driver
+
 DONE
 
 ### ANDROID TARGET
